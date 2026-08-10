@@ -19,13 +19,13 @@ HiNeRV-main/expert-bank/
 │   └── model.safetensors
 └── News/
 └── model.safetensors
-
+```
 ### 2. ScoutNet Training
 Once the expert models are ready, train the ScoutNet classifier to identify the video domain.
 
 1. Prepare your training data in the `scoutnet_dataset` directory with `train` and `val` subfolders.
 2. Run the training script:
-
+```text
 bash
 python decoder/train_scoutnet.py \
 --data-dir ./scoutnet_dataset \
@@ -34,10 +34,11 @@ python decoder/train_scoutnet.py \
 --batch-size 16 \
 --lr 0.001 \
 --output ./decoder/scoutnet_weights.pth
+```
 
 ### 3. Execution
 To perform inference or fine-tuning with ScoutNeRV, use the provided `accelerate` command. The system will automatically classify the video, retrieve the appropriate expert model, and initialize the decoder.
-
+```text
 bash
 model_cfg=$(cat cfgs/models/uvg-hinerv-m_1920x1080.txt)
 train_cfg=$(cat cfgs/train/hinerv_1920x1080_37e_no-compress.txt)
@@ -58,9 +59,10 @@ accelerate launch --dynamo_backend=inductor --mixed_precision=fp16 hinerv_main.p
   --scoutnet-weights ./decoder/scoutnet_weights.pth \
   --expert-bank-config ./decoder/bank_config.json \
   --seed 0
+```
 
 Successful initialization will output logs similar to:
-`[INFO- [ScoutNet] Expert loaded: sport (confidence=0.493)]`
+`[INFO] [ScoutNet] Expert loaded: sport (confidence=0.493)`
 
 ## Requirements
 - Python 3.9+
