@@ -1,0 +1,22 @@
+{
+    "domains": [
+        {
+            "index": 0,
+            "name":  "animation",
+            "checkpoint_dir": "expert-bank/Animation",
+            "description": "Animation style content"
+        },
+        {
+            "index": 1,
+            "name":  "news",
+            "checkpoint_dir": "expert-bank/News",
+            "description": "Static low-motion broadcast news"
+        },
+        {
+            "index": 2,
+            "name":  "sport",
+            "checkpoint_dir": "expert-bank/Sport",
+            "description": "High-motion sports content"
+        }
+    ]
+}
