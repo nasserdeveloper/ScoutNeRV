@@ -78,12 +78,13 @@ pip install -r requirements.txt
 ## Citation
 If you use this code, please cite:
 ```text
-bibtex
-@article{scoutnerv2025,
+@article{scoutnerv2026,
   title={ScoutNeRV: Rapid Encoding of Grid-Based Video INRs via ScoutNet},
-  author={Takloo, Kimia and others},
-  year={2025}
+  author={Alizada, Naser and Baghban, Farhang and Pishkar, Hashem and Mousavi, Ali},
+  journal={[Journal Name]},
+  year={2026}
 }
+
 ```
 ## License
 This project is licensed under the MIT License.
