@@ -1,34 +1,86 @@
 # ScoutNeRV: Rapid Encoding of Grid-Based Video INRs via ScoutNet
 
-ScoutNeRV is a fast-initialization framework for implicit neural representation (INR)
-based video compression. It replaces the standard random-initialization strategy of
-HiNeRV-style models with a content-adaptive initialization, using a lightweight
-classifier network (ScoutNet) and a memory bank of pre-trained, domain-specific
-expert models.
+ScoutNeRV is a fast-initialization framework for implicit neural representation (INR) based video compression. It improves upon standard HiNeRV by utilizing a content-adaptive initialization strategy, leveraging a lightweight classifier (ScoutNet) and a bank of pre-trained expert models.
 
-By retrieving a frozen expert model that matches the semantic domain of the input
-video (e.g. animation, news, sport), ScoutNeRV drastically reduces the number of
-fine-tuning epochs required to reach high-quality reconstruction, compared to
-training a HiNeRV model from scratch.
+## Workflow
 
-## Key Results
+To use ScoutNeRV, follow these three main steps:
 
-- Epoch-0 PSNR improvement of up to **+19.51 dB** over standard random initialization
-  (animation domain).
-- After only 10 fine-tuning epochs, ScoutNeRV reaches **32.14 dB** PSNR versus
-  **26.45 dB** for standard HiNeRV.
-- Up to **10x reduction** in required fine-tuning epochs (from ~300 to ~30) while
-  maintaining competitive rate-distortion performance.
+### 1. Expert Bank Preparation
+First, create the expert bank by training HiNeRV models on specific datasets (e.g., Sport, Animation, News).
+1. Train your models using standard HiNeRV procedures.
+2. Save the final model weights as `model.safetensors`.
+3. Place these weights in the `expert-bank` directory following the domain structure:
+```text
+HiNeRV-main/expert-bank/
+├── Sport/
+│   └── model.safetensors
+├── Animation/
+│   └── model.safetensors
+└── News/
+└── model.safetensors
 
-## Method Overview
+### 2. ScoutNet Training
+Once the expert models are ready, train the ScoutNet classifier to identify the video domain.
 
-1. A small number of sampled frames are extracted from the input video.
-2. ScoutNet, a lightweight CNN-based classifier, processes these frames and predicts
-   the most likely content domain.
-3. The corresponding frozen expert model is retrieved from the memory bank.
-4. The retrieved model's hierarchical feature grids and decoder parameters are used
-   to initialize the HiNeRV-style encoder.
-5. A short fine-tuning phase adapts the model to the specific input video.
+1. Prepare your training data in the `scoutnet_dataset` directory with `train` and `val` subfolders.
+2. Run the training script:
 
-## Repository Structure
+bash
+python decoder/train_scoutnet.py \
+--data-dir ./scoutnet_dataset \
+--num-domains 3 \
+--epochs 20 \
+--batch-size 16 \
+--lr 0.001 \
+--output ./decoder/scoutnet_weights.pth
 
+### 3. Execution
+To perform inference or fine-tuning with ScoutNeRV, use the provided `accelerate` command. The system will automatically classify the video, retrieve the appropriate expert model, and initialize the decoder.
+
+bash
+model_cfg=$(cat cfgs/models/uvg-hinerv-m_1920x1080.txt)
+train_cfg=$(cat cfgs/train/hinerv_1920x1080_37e_no-compress.txt)
+output=Models/HiNeRV
+dataset_dir=Datasets
+dataset_name=ReadySetGo
+
+accelerate launch --dynamo_backend=inductor --mixed_precision=fp16 hinerv_main.py \
+  --dataset ${dataset_dir} \
+  --dataset-name ${dataset_name} \
+  --output ${output} \
+  ${train_cfg} \
+  ${model_cfg} \
+  --batch-size 64 \
+  --eval-batch-size 1 \
+  --grad-accum 8 \
+  --log-eval true \
+  --scoutnet-weights ./decoder/scoutnet_weights.pth \
+  --expert-bank-config ./decoder/bank_config.json \
+  --seed 0
+
+Successful initialization will output logs similar to:
+`[INFO- [ScoutNet] Expert loaded: sport (confidence=0.493)]`
+
+## Requirements
+- Python 3.9+
+- PyTorch
+- CUDA-enabled GPU (tested on RTX 3080 12GB)
+- Accelerate
+
+Install dependencies:
+bash
+pip install -r requirements.txt
+
+## Citation
+If you use this code, please cite:
+
+bibtex
+@article{scoutnerv2025,
+  title={ScoutNeRV: Rapid Encoding of Grid-Based Video INRs via ScoutNet},
+  author={Takloo, Kimia and others},
+  year={2025}
+}
+
+## License
+This project is licensed under the MIT License.
