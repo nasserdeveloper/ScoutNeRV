@@ -43,7 +43,7 @@ To perform inference or fine-tuning with ScoutNeRV, use the provided `accelerate
 bash
 model_cfg=$(cat cfgs/models/uvg-hinerv-m_1920x1080.txt)
 train_cfg=$(cat cfgs/train/hinerv_1920x1080_37e_no-compress.txt)
-output=Models/HiNeRV
+output=Models/ScoutNeRV
 dataset_dir=Datasets
 dataset_name=ReadySetGo
 
