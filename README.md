@@ -13,7 +13,7 @@ First, create the expert bank by training HiNeRV models on specific datasets (e.
 3. Place these weights in the `expert-bank` directory following the domain structure:
 ```text
 ```text
-HiNeRV-main/expert-bank/
+ScoutNeRV-main/expert-bank/
 ├── Sport/
 │   └── model.safetensors
 ├── Animation/
