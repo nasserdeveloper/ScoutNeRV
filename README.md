@@ -12,13 +12,14 @@ First, create the expert bank by training HiNeRV models on specific datasets (e.
 2. Save the final model weights as `model.safetensors`.
 3. Place these weights in the `expert-bank` directory following the domain structure:
 ```text
+```text
 HiNeRV-main/expert-bank/
 ├── Sport/
 │   └── model.safetensors
 ├── Animation/
 │   └── model.safetensors
 └── News/
-└── model.safetensors
+    └── model.safetensors
 ```
 ### 2. ScoutNet Training
 Once the expert models are ready, train the ScoutNet classifier to identify the video domain.
